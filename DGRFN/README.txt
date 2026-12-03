@@ -278,12 +278,12 @@ for point force excitation.
 
 Using the results of three-component velocity computed with wave1.xEX1 (EXAMPLE 1)
 on a homogeneous sphere,
-validation.pdf contains a comparison between these Direct Green's Function
+validation.pdf describes a comparison between these Direct Green's Function
 solutions and the corresponding solutions on a homogeneous full space (Stokes solution)
 as given by Aki and Richards (1980).
 
-Using the results he three-component seismograms computed with force-response-example.x (EXAMPLE 3), EX3-figure-vertical-force.pdf and EX3-figure-horizontal-force.pdf include comparisons with
-the analytic solution for point force excitation based on Aki and Richards (1980).   
+Using the three-component seismograms computed with force-response-example.x (EXAMPLE 3), EX3-figure-vertical-force.pdf and EX3-figure-horizontal-force.pdf include comparisons with
+the analytic solution for point force excitation based on equation 4.24 of Aki and Richards (1980).   
 
 DGRFN has also been used to replicate Figure 13 of Kuhn (1985) (vertical- 
 component displacement wavefield resulting from an explosive source
