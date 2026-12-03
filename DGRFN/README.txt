@@ -15,16 +15,16 @@ elastic solid at the base of the specified Earth model.
 
 DGRFN uses two subroutines (with modifications) provided in the GEMINI-2.2 release
 authored by Joerg R. Dalkolmo.  The remainder is an adaptation of the static-deformation
-code COGRAV, authored by Fred F. Pollitz and described by Pollitz (1996), to the
+code STATIC1D, authored by Fred F. Pollitz and described by Pollitz (1996), to the
 case of non-zero complex frequency to simulate seismic wave propagation, including
 the effects of anelasticity.
 
-DGRFN presently handles only an isotropic medium; it is intended to modify it
-soon to handle a laterally isotropic medium.
+DGRFN presently handles only an isotropic medium.
 
-There are two main programs:
+There are two main programs for moment tensor sources,
+and two additional main programs for single-force sources:
 
-1) WAVE0:	Computes response functions for spherical harmonic degrees
+1) WAVE0:	Computes moment-tensor response functions for spherical harmonic degrees
 		from l=0 up to input l=[lmax], and azimuthal order numbers
 		m=0, 1, and 2.  The source and observation-pt depths are fixed.
 
@@ -32,6 +32,16 @@ There are two main programs:
 		and source geometry, assuming a distribution of point sources
 		along a horizontal line segment at the source depth specified
 		in WAVE0 and the observation-pt depth specified in WAVE0.
+		A step-function source is assumed.
+
+3) WAVE0F-2DEP:	Computes single-force response functions for spherical harmonic degrees
+		from l=0 up to input l=[lmax], and azimuthal order numbers
+		m=0, 1, and 2.  The source and observation-pt depths are fixed.
+
+4) WAVE1F:	Computes seismic velocity time series at specified observation points
+		and source geometry, assuming a distribution of point sources
+		along a horizontal line segment at one of the source depths specified
+		in WAVE0-2DEP and the observation-pt depth specified in WAVE0.
 		A step-function source is assumed.
 
 ---------------------------------------------------------------------------------------
@@ -92,6 +102,7 @@ wave0 << ! > /dev/null
 256 [nlen=number of time samples, and synthetic records will go from t=0
 to t=0.07*256=17.92 sec.  The shortest period computed for the Green's functions
 is 3*dt=0.21 sec.]
+!
 
 In general, dt should
 be <= one-seventh the corner period intended to be used in WAVE1.
@@ -214,14 +225,65 @@ Resulting three-component seismograms at these 6 stations (and the result
 of a source relocation) and corresponding observed seismograms,
 courtesy of Chris Kramer, are shown in the figure 'EX2-figure.pdf'
 
+		EXAMPLE 3
+
+A modification of the homogeneous earth model of Example 1 (earth radius increased to 600 km) 
+is employed to evaluate the response to single forces
+applied at a depth of 19 km and evalauted at a depth of 29 km.
+
+force-response-example.x does the combined jobs of wave0f-2dep and wave1f.
+
+1) Explanation of the first part of the command file:
+
+cp earth.modelHOMO-radius=600 earth.model
+[copy 'earth.modelHOMO-radius=600' onto 'earth.model' which is read in by WAVE0F-2DEP
+
+wave0f-2dep << ! > /dev/null 
+6000 [maximum spherical harmonic degree]
+19. [source depth (km)]
+29. 29.01 [two observation pt. depths (km)]
+0.07 [time interval dt, used to calculate the frequency spacing]  
+256 [nlen=number of time samples, and synthetic records will go from t=0
+to t=0.07*256=17.92 sec.  The shortest period computed for the Green's functions
+is 3*dt=0.21 sec.]
+
+2) Explanation of the second part of the command file:
+
+#Do the first depth from wave0f-2dep
+date > wave1fr.log
+ln -sf wave0.out-dep1 wave0.out
+[Query only the first depth - 29.00 km -- where WAVE0F-2DEP wrote out response functions]
+
+wave1f << ! > /dev/null
+0.7 [corner period (sec)]
+1 [# point sources]
+0. 0. 0.001 180. 0. 0. 1.e+14 [latitude,longitude,segment length (km),segment strike (deg.
+CW from due North), f_theta , f_phi , f_z (where theta=due South, phi=due East, z=Up, and units
+of force are N). This case is implementing a upward vertical force of 10^14 N.]
+3 
+0. 0.1694 [latitude and longitude of observation point]
+0. 0.2767
+0. 0.37897
+!
+mv wave1f.out_strains wave1f.outng=1_strains_Z
+mv wave1f.outxyz wave1f.outng=1_xyz_Z
+
+Resulting seismograms at the first observation point (DELTA=20) are shown in 
+EX3-figure-vertical-force.pdf and EX3-figure-horizontal-force.pdf 
+These seismograms include the E and Z components and the "longitudinal" component polarized along the source-to-observation point path. They also include a comparison with the analytic solution
+for point force excitation.
 ---------------------------------------------------------------------------------------
 
 		VALIDATION
 
-Using the results of three-component velocity computed with wave1.xEX1 on a homogeneous
-sphere, validation.pdf contains a comparison between these Direct Green's Function
+Using the results of three-component velocity computed with wave1.xEX1 (EXAMPLE 1)
+on a homogeneous sphere,
+validation.pdf contains a comparison between these Direct Green's Function
 solutions and the corresponding solutions on a homogeneous full space (Stokes solution)
 as given by Aki and Richards (1980).
+
+Using the results he three-component seismograms computed with force-response-example.x (EXAMPLE 3), EX3-figure-vertical-force.pdf and EX3-figure-horizontal-force.pdf include comparisons with
+the analytic solution for point force excitation based on Aki and Richards (1980).   
 
 DGRFN has also been used to replicate Figure 13 of Kuhn (1985) (vertical- 
 component displacement wavefield resulting from an explosive source
