@@ -231,9 +231,12 @@ A modification of the homogeneous earth model of Example 1 (earth radius increas
 is employed to evaluate the response to single forces
 applied at a depth of 19 km and evalauted at a depth of 29 km.
 
-force-response-example.x does the combined jobs of wave0f-2dep and wave1f.
+force-response-example.x does the combined jobs of wave0f-2dep (which computes the response functions 
+at spherical harmonic degrees from 0 to 3000 and a set
+of complex-valued angular frequencies just below the real frequency-axis) and wave1f (which 
+calculates three-component velocity seismograms from input horizontal or vertical forces).
 
-1) Explanation of the first part of the command file:
+1) Explanation of the first part of force-response-example.x:
 
 cp earth.modelHOMO-radius=600 earth.model
 [copy 'earth.modelHOMO-radius=600' onto 'earth.model' which is read in by WAVE0F-2DEP
